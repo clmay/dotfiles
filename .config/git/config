@@ -7,6 +7,9 @@ ui = auto
 [core]
 excludesfile = ~/.config/git/global.gitignore
 
+[fetch]
+prune = true
+
 [init]
 defaultBranch = main
 
