@@ -7,7 +7,7 @@ else
 	export HOMEBREW_BUNDLE_FILE=~/.config/homebrew/Brewfile.personal
 fi
 export HOMEBREW_NO_ANALYTICS=1
-export VISUAL=/usr/local/bin/code
+export VISUAL="/usr/local/bin/code --wait"
 export XDG_CACHE_HOME="$HOME/.cache"
 export XDG_CONFIG_HOME="$HOME/.config"
 export XDG_DATA_HOME="$HOME/.local/share"
