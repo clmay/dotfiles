@@ -1,3 +1,7 @@
+#!/bin/zsh
+
+alias caf='caffeinate -is & disown'
+
 alias g='git'
 alias ga='git add'
 alias gaa='git add -A'
@@ -26,6 +30,8 @@ alias gs='git status'
 alias la='ls -a'
 alias ll='ls -al'
 
+alias mdfmt='mise x node@lts -- npx prettier --write "**/*.md"'
+
 brewup() (
 	run() {
 		printf '\n==> %s\n' "$*"
@@ -42,41 +48,83 @@ chpwd() {
 	ls -a
 }
 
+decaf() {
+	local target pids pid killed=0
+	target=${${1:-$PWD}:A}
+	pids=$(pgrep -x caffeinate) || {
+		echo "No caffeinate processes running."
+		return 1
+	}
+
+	for pid in ${(f)pids}; do
+		[[ $(pcwd "$pid") == "$target" ]] || continue
+		printf 'Killing %s: %s\n' "$pid" "$(ps -o command= -p "$pid")"
+		kill "$pid" && ((++killed))
+	done
+
+	((killed)) || {
+		echo "No caffeinate processes running from $target."
+		return 1
+	}
+}
+
 dsrm() {
 	find . -type d \( -name "Library" -o -name ".Trash" \) -prune \
 		-o -type f -name ".DS_Store" -exec rm {} +
 }
 
 gbda() {
-	git branch -D $(git branch | grep "$@")
+	local branches
+	branches=$(git branch --format='%(refname:short)' | grep "$@") || {
+		echo "No branches match."
+		return 1
+	}
+
+	git branch -D ${(f)branches}
 }
 
 gpusa() {
-	for dir in ./*; do
-		if [ -d "$dir/.git" ]; then
-			cd "$dir"
-			git push
-			cd ..
+	local dir
+	for dir in *(N/); do
+		if [[ -e $dir/.git ]]; then
+			printf '\n==> %s\n' "$dir"
+			git -C "$dir" push
 		fi
 	done
 }
 
 grh() {
-	git reset --hard HEAD~"$@"
+	git reset --hard "HEAD~${1:-1}"
 }
 
 grs() {
-	git reset --soft HEAD~"$@"
+	git reset --soft "HEAD~${1:-1}"
+}
+
+lscaf() {
+	local pids pid
+	pids=$(pgrep -x caffeinate) || {
+		echo "No caffeinate processes running."
+		return 1
+	}
+
+	for pid in ${(f)pids}; do
+		printf '%s: %s (cwd: %s)\n' "$pid" "$(ps -o command= -p "$pid")" "${$(pcwd "$pid"):-?}"
+	done
 }
 
 mkcd() {
 	mkdir -p -- "$1" && cd -- "$1"
 }
 
+pcwd() {
+	lsof -a -p "$1" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p'
+}
+
 rmhist() {
 	echo "Clearing history..."
-	rm -rf ~/.zsh_history
-	fc -p
+	rm -f -- "$HISTFILE"
+	fc -p -- "$HISTFILE"
 	echo "History cleared."
 }
 
