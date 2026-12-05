@@ -39,9 +39,11 @@ brewup() (
 	}
 
 	run brew update &&
-		run brew bundle install &&
+		run brew cleanup --prune=all &&
 		run brew bundle cleanup --force &&
-		run brew cleanup --prune=all
+		run brew bundle install &&
+		run brew cleanup --prune=all &&
+		run brew bundle cleanup --force
 )
 
 chpwd() {
