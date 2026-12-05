@@ -1,5 +1,3 @@
-tap "SoftwareRat/unsigned-tap"
-
 brew "mise"
 brew "podman"
 brew "shfmt"
@@ -20,6 +18,5 @@ cask "maccy"
 cask "podman-desktop"
 cask "postgres-app"
 cask "signal"
-cask "SoftwareRat/unsigned-tap/alacritty"
 cask "visual-studio-code"
 cask "workflowy"
